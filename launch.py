@@ -25,6 +25,7 @@ FINGERPRINT = os.environ.get("OCI_FINGERPRINT", "").strip()
 PRIVATE_KEY = os.environ.get("OCI_PRIVATE_KEY", "").strip()
 REGION = os.environ.get("OCI_REGION", "ap-hyderabad-1").strip()
 SSH_PUBLIC_KEY = os.environ.get("SSH_PUBLIC_KEY", "").strip()
+SUBNET_ID = os.environ.get("OCI_SUBNET_ID", "").strip()
 
 # Format PEM private key if newlines got escaped
 if "\\n" in PRIVATE_KEY and "\n" not in PRIVATE_KEY:
@@ -80,9 +81,13 @@ def get_availability_domain(identity_client, compartment_id):
 
 
 def get_default_public_subnet(network_client, compartment_id):
+    if SUBNET_ID:
+        print(f"🌐 Using Configured Subnet ID: {SUBNET_ID}")
+        return SUBNET_ID
+
     subnets = network_client.list_subnets(compartment_id).data
     if not subnets:
-        raise RuntimeError("No subnets found. Please ensure you have a Virtual Cloud Network (VCN) with a public subnet.")
+        raise RuntimeError("No subnets found.")
     
     for s in subnets:
         if not s.prohibit_public_ip_on_vnic:
