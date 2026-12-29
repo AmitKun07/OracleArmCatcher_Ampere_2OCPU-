@@ -82,20 +82,37 @@ def get_availability_domain(identity_client, compartment_id):
 
 def get_default_public_subnet(network_client, compartment_id):
     if SUBNET_ID:
-        print(f"🌐 Using Configured Subnet ID: {SUBNET_ID}")
-        return SUBNET_ID
+        subnet = network_client.get_subnet(SUBNET_ID).data
+
+        print("🌐 Using Configured Subnet:")
+        print(f"   Subnet Name: {subnet.display_name}")
+        print(f"   Subnet OCID: {subnet.id}")
+
+        return subnet.id
+
+    print("🔍 SUBNET_ID not provided. Auto-detecting subnet...")
 
     subnets = network_client.list_subnets(compartment_id).data
+
     if not subnets:
         raise RuntimeError("No subnets found.")
-    
-    for s in subnets:
-        if not s.prohibit_public_ip_on_vnic:
-            print(f"🌐 Using Public Subnet: {s.display_name} ({s.id})")
-            return s.id
-    
-    print(f"🌐 Using Subnet: {subnets[0].display_name} ({subnets[0].id})")
-    return subnets[0].id
+
+    # Prefer a subnet that allows public IP assignment
+    for subnet in subnets:
+        if not subnet.prohibit_public_ip_on_vnic:
+            print("🌐 Using Auto-Detected Public Subnet:")
+            print(f"   Subnet Name: {subnet.display_name}")
+            print(f"   Subnet OCID: {subnet.id}")
+            return subnet.id
+
+    # Fall back to the first available subnet
+    subnet = subnets[0]
+
+    print("🌐 No public subnet found. Using first available subnet:")
+    print(f"   Subnet Name: {subnet.display_name}")
+    print(f"   Subnet OCID: {subnet.id}")
+
+    return subnet.id
 
 
 def get_ubuntu_arm_image(compute_client, compartment_id):
