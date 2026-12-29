@@ -25,7 +25,7 @@ FINGERPRINT = os.environ.get("OCI_FINGERPRINT", "").strip()
 PRIVATE_KEY = os.environ.get("OCI_PRIVATE_KEY", "").strip()
 REGION = os.environ.get("OCI_REGION", "ap-hyderabad-1").strip()
 SSH_PUBLIC_KEY = os.environ.get("SSH_PUBLIC_KEY", "").strip()
-SUBNET_ID = os.environ.get("OCI_SUBNET_ID", "").strip()
+SUBNET_ID = os.environ.get("SUBNET_ID", "").strip()
 
 # Format PEM private key if newlines got escaped
 if "\\n" in PRIVATE_KEY and "\n" not in PRIVATE_KEY:
